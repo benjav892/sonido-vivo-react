@@ -404,12 +404,6 @@ Copia `.env.example` a `.env` en la raíz del proyecto (`.env` está excluido en
 cp .env.example .env
 ```
 
-Edita `.env` reemplazando `` por la IPv4 pública actual de la instancia backend (o `localhost` en entorno local):
-
-```env
-VITE_API_URL=http://34.232.163.85:8080/api
-```
-
 ### 2. Instalar dependencias y levantar la aplicación
 
 ```bash
