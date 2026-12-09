@@ -397,16 +397,17 @@ sonido-vivo-react/
 ## Cómo ejecutar el proyecto
 
 ### 1. Configurar variables de entorno
+
 Copia `.env.example` a `.env` en la raíz del proyecto (`.env` está excluido en `.gitignore`):
 
 ```bash
 cp .env.example .env
 ```
 
-Edita `.env` reemplazando `IP_EC2_BACKEND` por la IPv4 pública actual de la instancia backend (o `localhost` en entorno local):
+Edita `.env` reemplazando `` por la IPv4 pública actual de la instancia backend (o `localhost` en entorno local):
 
 ```env
-VITE_API_URL=http://IP_EC2_BACKEND:8080/api
+VITE_API_URL=http://34.232.163.85:8080/api
 ```
 
 ### 2. Instalar dependencias y levantar la aplicación
