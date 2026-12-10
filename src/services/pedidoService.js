@@ -1,8 +1,22 @@
 import { api } from './api'
 import { normalizarPedidoApi } from '../dto/pedido.dto'
 
-export async function listarPedidosApi() {
-  const respuesta = await api.get('/v1/pedidos')
+export async function listarPedidosApi(filtros = {}) {
+  const params = {}
+  if (filtros.usuarioId != null && filtros.usuarioId !== '') {
+    params.usuarioId = filtros.usuarioId
+  }
+  if (filtros.estado && String(filtros.estado).trim() !== '') {
+    params.estado = String(filtros.estado).trim()
+  }
+
+  const config = Object.keys(params).length > 0 ? { params } : undefined
+  const respuesta = await api.get('/v1/pedidos', config)
+  return respuesta.data.map(normalizarPedidoApi)
+}
+
+export async function listarPedidosPorUsuarioApi(usuarioId) {
+  const respuesta = await api.get(`/v1/pedidos/usuario/${usuarioId}`)
   return respuesta.data.map(normalizarPedidoApi)
 }
 

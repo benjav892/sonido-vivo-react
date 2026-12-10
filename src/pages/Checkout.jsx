@@ -26,7 +26,7 @@ function Checkout() {
 
   const navigate = useNavigate()
   const { productos, recargar: recargarProductos } = useProductos()
-  const { estaAutenticado } = useAuth()
+  const { usuario, estaAutenticado } = useAuth()
   const { crearPedido } = usePedidos()
 
   useEffect(() => {
@@ -42,6 +42,13 @@ function Checkout() {
     }
     setCarrito(carritoGuardado)
   }, [navigate, estaAutenticado])
+
+  const nombreCliente =
+    [usuario?.nombre, usuario?.apellido].filter(Boolean).join(' ') ||
+    usuario?.nombreCompleto ||
+    ''
+  const correoCliente = usuario?.email ?? usuario?.correo ?? ''
+  const telefonoCliente = usuario?.numeroTelefono ?? usuario?.telefono ?? ''
 
   const totalEstimado = carrito.reduce(
     (acc, item) => acc + Number(item.precio ?? item.precioClp ?? 0) * Number(item.cantidad ?? 0),
@@ -85,6 +92,8 @@ function Checkout() {
           exito: true,
           orden: pedidoCreado.codigoPedido,
           total: pedidoCreado.total,
+          pedido: pedidoCreado,
+          metodoPago,
         },
       })
     } catch (err) {
@@ -113,7 +122,30 @@ function Checkout() {
             style={{ color: '#200347' }}
           />
 
-          <Form onSubmit={confirmarPedido} className="bg-white p-4 rounded shadow-sm">
+          <Form noValidate onSubmit={confirmarPedido} className="bg-white p-4 rounded shadow-sm">
+            {(nombreCliente || correoCliente) && (
+              <div className="bg-light rounded p-3 mb-4 border">
+                <h5 className="mb-2" style={{ color: '#4D3D4F' }}>
+                  Datos del comprador
+                </h5>
+                {nombreCliente && (
+                  <p className="mb-1">
+                    <strong>Nombre:</strong> {nombreCliente}
+                  </p>
+                )}
+                {correoCliente && (
+                  <p className="mb-1">
+                    <strong>Correo:</strong> {correoCliente}
+                  </p>
+                )}
+                {telefonoCliente && (
+                  <p className="mb-0">
+                    <strong>Teléfono:</strong> {telefonoCliente}
+                  </p>
+                )}
+              </div>
+            )}
+
             <h4 className="mb-3" style={{ color: '#4D3D4F' }}>
               Resumen de productos
             </h4>
@@ -173,15 +205,14 @@ function Checkout() {
                   value={direccionDespacho}
                   onChange={(e) => setDireccionDespacho(e.target.value)}
                   disabled={enviando}
-                  required
                 />
               </Form.Group>
             )}
 
             <h4 className="mb-3" style={{ color: '#4D3D4F' }}>
-              2. Método de Pago
+              2. Método de Pago (simulado)
             </h4>
-            <Form.Group className="mb-4">
+            <Form.Group className="mb-4" controlId="metodo-pago">
               <Form.Select
                 value={metodoPago}
                 onChange={(e) => setMetodoPago(e.target.value)}
