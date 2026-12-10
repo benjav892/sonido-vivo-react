@@ -65,11 +65,22 @@ function PaginaDetallePedido() {
   if (!autorizado) return null
 
   const volver = (
-    <Boton
-      variante="secondary"
-      texto="Volver a pedidos"
-      onClick={() => navigate('/admin/pedidos')}
-    />
+    <div className="d-flex gap-2 flex-wrap">
+      <Boton
+        variante="secondary"
+        texto="Volver a pedidos"
+        type="button"
+        onClick={() => navigate('/admin/pedidos')}
+      />
+      {pedido && (
+        <Boton
+          variante="outline-dark"
+          texto="Imprimir comprobante"
+          type="button"
+          onClick={() => window.print()}
+        />
+      )}
+    </div>
   )
 
   if (cargando) {
@@ -112,13 +123,24 @@ function PaginaDetallePedido() {
         <p className="mb-1"><strong>Código de orden:</strong> {pedido.codigoPedido}</p>
         <p className="mb-1"><strong>Cliente:</strong> {pedido.clienteNombre}</p>
         <p className="mb-1"><strong>Correo:</strong> {pedido.clienteEmail}</p>
-        <p className="mb-1"><strong>Fecha:</strong> {pedido.fecha}</p>
+        <p className="mb-1"><strong>Fecha de compra:</strong> {pedido.fecha}</p>
+        {pedido.fechaActualizacionFormateada && (
+          <p className="mb-1">
+            <strong>Última actualización:</strong> {pedido.fechaActualizacionFormateada}
+          </p>
+        )}
         <p className="mb-1">
           <strong>Entrega:</strong>{' '}
           {pedido.tipoDespacho === 'retiro' ? 'Retiro en tienda' : 'Despacho a domicilio'}
         </p>
         {pedido.direccionDespacho && (
           <p className="mb-1"><strong>Dirección:</strong> {pedido.direccionDespacho}</p>
+        )}
+        {pedido.codigoSeguimiento && (
+          <p className="mb-1">
+            <strong>Código de seguimiento:</strong>{' '}
+            <Badge bg="dark">{pedido.codigoSeguimiento}</Badge>
+          </p>
         )}
         <p className="mb-0">
           <strong>Estado:</strong>{' '}

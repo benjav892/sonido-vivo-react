@@ -11,7 +11,7 @@ export function PedidosProvider(props) {
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
 
-  const recargar = useCallback(async () => {
+  const recargar = useCallback(async (filtros = {}) => {
     if (!estaAutenticado) {
       setPedidos([])
       setError('')
@@ -20,7 +20,7 @@ export function PedidosProvider(props) {
     setCargando(true)
     setError('')
     try {
-      const lista = await pedidoService.listarPedidosApi()
+      const lista = await pedidoService.listarPedidosApi(filtros)
       setPedidos(lista)
     } catch (err) {
       setError(obtenerMensajeError(err))
@@ -55,6 +55,10 @@ export function PedidosProvider(props) {
     return pedidoService.obtenerPedidoApi(id)
   }, [])
 
+  const listarPorUsuario = useCallback(async (usuarioId) => {
+    return pedidoService.listarPedidosPorUsuarioApi(usuarioId)
+  }, [])
+
   return (
     <PedidosContext.Provider
       value={{
@@ -64,6 +68,7 @@ export function PedidosProvider(props) {
         crearPedido,
         cambiarEstado,
         obtenerPorId,
+        listarPorUsuario,
         recargar,
       }}
     >

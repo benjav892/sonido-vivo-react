@@ -11,6 +11,8 @@ import { useTituloPagina } from '../hooks/useTituloPagina'
 import { obtenerMensajeError } from '../services/api'
 import { formatearPrecio } from '../utils/formatos'
 
+const PASOS_SEGUIMIENTO = ['En preparación', 'Despachado', 'Entregado']
+
 function colorEstado(estado) {
   switch (estado) {
     case 'En preparación':
@@ -63,24 +65,39 @@ function MisPedidos() {
     setErrorDetalle('')
   }
 
+  const indicePasoActual = pedidoDetalle
+    ? PASOS_SEGUIMIENTO.indexOf(pedidoDetalle.estado)
+    : -1
+
   return (
     <>
       <Navbar />
       <main className="py-5 min-vh-100" style={{ backgroundColor: 'rgb(207, 193, 228)' }}>
-        <Container style={{ maxWidth: '960px' }}>
-          <Title
-            texto="Mis Pedidos"
-            nivel={1}
-            className="text-center mb-4 fw-bold"
-            style={{ color: '#200347' }}
-          />
+        <Container style={{ maxWidth: '1040px' }}>
+          <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <Title
+              texto="Mis Pedidos"
+              nivel={1}
+              className="m-0 fw-bold"
+              style={{ color: '#200347' }}
+            />
+            {estaAutenticado && (
+              <Boton
+                variante="outline-dark"
+                texto={cargando ? 'Actualizando...' : 'Actualizar historial'}
+                type="button"
+                disabled={cargando}
+                onClick={() => recargar()}
+              />
+            )}
+          </div>
 
           <div className="bg-white p-4 rounded shadow-sm overflow-auto">
             {error && (
               <Alert variant="danger" className="mb-3">
                 {error}
                 <div className="mt-2">
-                  <Boton variante="outline-danger" texto="Reintentar" onClick={recargar} />
+                  <Boton variante="outline-danger" texto="Reintentar" onClick={() => recargar()} />
                 </div>
               </Alert>
             )}
@@ -104,9 +121,10 @@ function MisPedidos() {
                     <th>Orden</th>
                     <th>Fecha</th>
                     <th>Entrega</th>
+                    <th>Seguimiento</th>
                     <th>Total</th>
                     <th>Estado</th>
-                    <th>Acciones</th>
+                    <th>Comprobante</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -115,6 +133,15 @@ function MisPedidos() {
                       <td className="fw-bold">{pedido.codigoPedido}</td>
                       <td>{pedido.fecha}</td>
                       <td className="text-capitalize">{pedido.tipoDespacho}</td>
+                      <td>
+                        {pedido.codigoSeguimiento ? (
+                          <code className="fw-bold">{pedido.codigoSeguimiento}</code>
+                        ) : pedido.tipoDespacho === 'despacho' ? (
+                          <span className="text-muted small">Pendiente de despacho</span>
+                        ) : (
+                          <span className="text-muted small">Retiro en tienda</span>
+                        )}
+                      </td>
                       <td>
                         <Precio valor={pedido.total} />
                       </td>
@@ -143,7 +170,7 @@ function MisPedidos() {
       <Modal show={Boolean(pedidoDetalle)} onHide={cerrarDetalle} size="lg" centered>
         <Modal.Header closeButton>
           <Modal.Title>
-            Detalle de pedido {pedidoDetalle?.codigoPedido || ''}
+            Comprobante {pedidoDetalle?.codigoPedido || ''}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body>
@@ -160,8 +187,14 @@ function MisPedidos() {
               <>
                 <div className="mb-3">
                   <p className="mb-1">
-                    <strong>Fecha:</strong> {pedidoDetalle.fecha}
+                    <strong>Fecha de compra:</strong> {pedidoDetalle.fecha}
                   </p>
+                  {pedidoDetalle.fechaActualizacionFormateada && (
+                    <p className="mb-1">
+                      <strong>Última actualización:</strong>{' '}
+                      {pedidoDetalle.fechaActualizacionFormateada}
+                    </p>
+                  )}
                   <p className="mb-1">
                     <strong>Entrega:</strong>{' '}
                     {pedidoDetalle.tipoDespacho === 'retiro'
@@ -173,13 +206,46 @@ function MisPedidos() {
                       <strong>Dirección:</strong> {pedidoDetalle.direccionDespacho}
                     </p>
                   )}
+                  {pedidoDetalle.codigoSeguimiento && (
+                    <p className="mb-1">
+                      <strong>Código de seguimiento:</strong>{' '}
+                      <Badge bg="dark">{pedidoDetalle.codigoSeguimiento}</Badge>
+                    </p>
+                  )}
                   <p className="mb-0">
-                    <strong>Estado:</strong>{' '}
+                    <strong>Estado actual:</strong>{' '}
                     <Badge bg={colorEstado(pedidoDetalle.estado)}>
                       {pedidoDetalle.estado}
                     </Badge>
                   </p>
                 </div>
+
+                {pedidoDetalle.estado === 'Cancelado' ? (
+                  <Alert variant="danger" className="py-2 mb-3">
+                    Este pedido fue cancelado y su stock fue restituido.
+                  </Alert>
+                ) : (
+                  <div className="border rounded p-3 mb-3 bg-light">
+                    <div className="small fw-semibold text-muted mb-2">
+                      Seguimiento del pedido
+                    </div>
+                    <div className="d-flex justify-content-between gap-2 flex-wrap">
+                      {PASOS_SEGUIMIENTO.map((paso, idx) => {
+                        const completado = indicePasoActual >= idx
+                        return (
+                          <div key={paso} className="d-flex align-items-center gap-2">
+                            <Badge bg={completado ? 'success' : 'secondary'}>
+                              {idx + 1}
+                            </Badge>
+                            <span className={completado ? 'fw-bold text-dark' : 'text-muted'}>
+                              {paso}
+                            </span>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 <Table striped bordered size="sm" className="align-middle mb-3">
                   <thead>
@@ -212,6 +278,14 @@ function MisPedidos() {
           )}
         </Modal.Body>
         <Modal.Footer>
+          {!cargandoDetalle && !errorDetalle && pedidoDetalle?.codigoPedido && (
+            <Boton
+              variante="outline-dark"
+              texto="Imprimir comprobante"
+              type="button"
+              onClick={() => window.print()}
+            />
+          )}
           <Boton variante="secondary" texto="Cerrar" type="button" onClick={cerrarDetalle} />
         </Modal.Footer>
       </Modal>
