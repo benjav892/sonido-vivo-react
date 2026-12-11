@@ -5,7 +5,7 @@ function Boton(props) {
     const tipo = props.type || "button";
     
     return (
-        <Button variant={variante} type={tipo} className={props.className} onClick={props.onClick}>
+        <Button variant={variante} type={tipo} className={props.className} onClick={props.onClick} disabled={props.disabled}>
             {props.texto}
         </Button>
     );

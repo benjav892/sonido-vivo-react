@@ -34,6 +34,7 @@ import PaginaDetalleUsuario from "./pages/PaginaDetalleUsuario";
 import PaginaItemsCriticos from "./pages/PaginaItemsCriticos";
 import PaginaReportes from "./pages/PaginaReportes";
 import PaginaPerfil from "./pages/PaginaPerfil";
+import MiPerfil from "./pages/MiPerfil";
 import PaginaDetallePedido from "./pages/PaginaDetallePedido";
 
 // Proveedores de contexto
@@ -74,6 +75,7 @@ function App() {
                                     <Route path="/checkout" element={<RutaProtegida><Checkout /></RutaProtegida>} />
                                     <Route path="/respuesta-compra" element={<RutaProtegida><RespuestaCompra /></RutaProtegida>} />
                                     <Route path="/mis-pedidos" element={<RutaProtegida><MisPedidos /></RutaProtegida>} />
+                                    <Route path="/perfil" element={<RutaProtegida><MiPerfil /></RutaProtegida>} />
 
                                     {/* Rutas exclusivas de Administrador (CRUD de usuarios) */}
                                     <Route path="/admin/usuarios" element={<RutaProtegida rolesPermitidos={SOLO_ADMIN}><PaginaGestionUsuarios /></RutaProtegida>} />

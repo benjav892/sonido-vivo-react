@@ -2,6 +2,7 @@ import { Container } from 'react-bootstrap';
 import Navbar from '../components/organisms/Navbar';
 import Footer from '../components/organisms/Footer';
 import FormularioContacto from '../components/organisms/FormularioContacto';
+import MapaTienda from '../components/organisms/MapaTienda';
 import EncabezadoMarca from '../components/molecules/EncabezadoMarca';
 import logo from '../assets/Logo.png';
 import { useTituloPagina } from '../hooks/useTituloPagina';
@@ -20,6 +21,7 @@ function Contacto() {
                         textoBoton="Enviar Mensaje" 
                         maxCaracteres={500} 
                     />
+                    <MapaTienda className="mt-4" />
                 </Container>
             </main>
             <Footer anio={2026} />
