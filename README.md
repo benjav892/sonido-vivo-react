@@ -1,6 +1,16 @@
-Proyecto de la Evaluación Parcial 3 de **Desarrollo Fullstack II (DSY1104)**, Duoc UC. Es la aplicación web de la tienda **Sonido Vivo** construida en **React**, integrada de extremo a extremo con su API REST en **Spring Boot**, autenticación con **JWT**, persistencia real en **MySQL** y despliegue en **AWS EC2**.
+# Frontend Web React — Sonido Vivo (EFT DSY1104)
 
-- **Repositorio Backend (Spring Boot):** `https://github.com/sebastiantf1-gh/sonidovivo-react-backend`
+**Asignatura:** Desarrollo Fullstack II (`DSY1104`) — Duoc UC | Examen Final Transversal (EFT)
+
+Aplicación web de la tienda **Sonido Vivo** construida en **React**, integrada de extremo a extremo con su API REST en **Spring Boot**, autenticación con **JWT**, persistencia real en **MySQL** y despliegue en **AWS EC2**.
+
+### Enlaces del proyecto y entregables EFT
+
+- **Repositorio Backend (Spring Boot):** **https://github.com/sebastiantf1-gh/sonidovivo-react-backend**
+- **URL Base API (EC2):** **http://34.232.163.85:8080/api**
+- **Documentación Swagger UI (EC2):** **http://34.232.163.85:8080/api/swagger-ui.html**
+- **Carpeta de documentación (Google Drive):** **https://drive.google.com/drive/folders/1DWg9AXXB8mmtMBFIYkqMC4ctOOw1t0hQ?usp=sharing**
+- **Video de presentación EFT:** `<ENLACE_DIRECTO_VIDEO_EFT>`
 
 ## Integrantes
 - Benjamin Vasquez (benjam.vasquezc@duocuc.cl)
@@ -12,23 +22,25 @@ Sonido Vivo
 
 ## Descripción del caso
 Sonido Vivo es una tienda dedicada a la venta de instrumentos musicales y equipos de sonido.
-La aplicación permite registrarse e iniciar sesión, explorar el catálogo público (con búsqueda, categorías, ofertas y stock en tiempo real), gestionar un carrito de compras con control de cantidades, confirmar pedidos validando stock disponible en el servidor y revisar el historial y detalle de compras propias.
-Para el personal (`Administrador` y `Vendedor`) incluye un panel protegido por rol para administrar categorías, inventario (con ajuste rápido de stock e ítems críticos), pedidos (estados y cancelaciones con restitución de stock) y usuarios (exclusivo de `Administrador`).
+La aplicación permite registrarse e iniciar sesión, editar el perfil propio, explorar el catálogo público (con búsqueda, categorías, ofertas, stock en tiempo real y mapa interactivo con puntos de retiro), gestionar un carrito de compras con control de cantidades, confirmar pedidos validando stock disponible en el servidor, emitir comprobantes imprimibles y revisar el historial y seguimiento de compras propias.
+Para el personal (`Administrador` y `Vendedor`) incluye un panel protegido por rol para administrar categorías, inventario (con ajuste rápido de stock e ítems críticos), pedidos (estados, códigos de seguimiento y cancelaciones con restitución de stock), reportes de ventas por período y estado, y usuarios (exclusivo de `Administrador`).
 
 ## Estado de la integración
 
 | Módulo / Funcionalidad | Estado | Fuente de datos / Detalle |
 |---|---|---|
 | Registro de cliente (`/registro`) | Integrado con API | `POST /api/v1/auth/register` (rol `Cliente` asignado por el servidor) |
-| Inicio de sesión y JWT (`/login`) | Integrado con API | `POST /api/v1/auth/login` con persistencia de sesión en `sessionStorage` |
+| Inicio de sesión y JWT (`/login`) | Integrado con API | `POST /api/v1/auth/login` con persistencia de sesión en `sessionStorage` y formulario sin credenciales demo |
 | Revalidación de sesión al recargar | Integrado con API | `GET /api/v1/auth/me` e interceptor de Axios ante respuestas `401` |
+| Perfil propio editable (`/mi-perfil`, `/admin/perfil`) | Integrado con API | `GET` y `PUT /api/v1/perfil` (permite modificar solo nombre, apellido y teléfono; correo y rol en solo lectura) |
 | Rutas y menús protegidos por rol | Integrado con API | `<RutaProtegida>` diferencia acceso público, autenticado, personal y solo `Administrador` |
 | CRUD y detalle de usuarios (`/admin/usuarios`) | Integrado con API | `GET`, `GET /{id}`, `POST`, `PUT /{id}` y `DELETE /{id}` con modal de confirmación |
-| Catálogo público (`/catalogo`, `/categorias`, `/categoria/:nombre`, `/producto/:codigo`) | Integrado con API | `GET /api/v1/categorias` y `GET /api/v1/productos` con stock en tiempo real |
+| Catálogo público y mapa de tienda (`/catalogo`, `/categorias`, `/categoria/:nombre`, `/producto/:codigo`, `/contacto`) | Integrado con API | `GET /api/v1/categorias` y `GET /api/v1/productos` con stock en tiempo real, más mapa interactivo OpenStreetMap y puntos de retiro |
 | CRUD de categorías (`/admin/categorias`) | Integrado con API | `GET`, `POST`, `PUT /{id}` y `DELETE /{id}` con modal y manejo de `409` |
 | CRUD de inventario, stock e ítems críticos (`/admin/inventario`, `/admin/criticos`) | Integrado con API | `GET`, `POST`, `PUT /{id}`, `PATCH /{id}/stock` (modal rápido) y `DELETE /{id}` |
-| Flujo de compra y conflicto de stock (`/carrito`, `/checkout`, `/respuesta-compra`) | Integrado con API | `POST /api/v1/pedidos` con manejo de **`409 Conflict`** sin borrar el carrito y control de cantidad en carrito |
-| Historial de pedidos por rol (`/mis-pedidos`, `/admin/pedidos`, `/admin/pedidos/:id`) | Integrado con API | `GET /api/v1/pedidos`, `GET /api/v1/pedidos/{id}` (modal de detalle/comprobante) y `PATCH /{id}/estado` (incluye cancelación con restitución de stock) |
+| Flujo de compra, comprobante y conflicto de stock (`/carrito`, `/checkout`, `/respuesta-compra`) | Integrado con API | `POST /api/v1/pedidos` con manejo de **`409 Conflict`** sin borrar el carrito, datos del comprador y comprobante completo imprimible |
+| Historial de pedidos y seguimiento (`/mis-pedidos`, `/admin/pedidos`, `/admin/pedidos/:id`) | Integrado con API | `GET /api/v1/pedidos`, `GET /api/v1/pedidos/usuario/{usuarioId}`, `GET /api/v1/pedidos/{id}` (comprobante recuperable e imprimible con `codigoSeguimiento` y línea de avance) y `PATCH /{id}/estado` |
+| Reportes de ventas (`/admin/reportes`) | Integrado con API | `GET /api/v1/reportes/ventas/periodo` y `GET /api/v1/reportes/ventas/estado` con filtros de fechas y agrupación |
 
 ## Funcionalidades
 
@@ -36,14 +48,15 @@ Para el personal (`Administrador` y `Vendedor`) incluye un panel protegido por r
 
 | Vista | Ruta | Acceso |
 |---|---|---|
-| Inicio, Nosotros, Contacto | `/`, `/nosotros`, `/contacto` | Público |
+| Inicio, Nosotros, Contacto (con mapa interactivo y puntos de retiro) | `/`, `/nosotros`, `/contacto` | Público |
 | Blogs y detalle | `/blogs`, `/blog/:id` | Público |
 | Catálogo (búsqueda por texto y filtro por categoría) y detalle | `/catalogo`, `/producto/:codigo` | Público |
 | Categorías y productos de una categoría | `/categorias`, `/categoria/:nombre` | Público |
 | Ofertas | `/ofertas` | Público |
 | Inicio de sesión y registro | `/login`, `/registro` | Público |
 | Carrito (ajuste de cantidades con stock real) | `/carrito` | Público |
-| Confirmación de compra, resultado y mis pedidos (con detalle) | `/checkout`, `/respuesta-compra`, `/mis-pedidos` | Autenticado (cualquier rol) |
+| Perfil propio editable | `/mi-perfil` | Autenticado (cualquier rol) |
+| Confirmación de compra, comprobante y mis pedidos (con seguimiento) | `/checkout`, `/respuesta-compra`, `/mis-pedidos` | Autenticado (cualquier rol) |
 
 **Panel de administración**
 
@@ -54,9 +67,9 @@ Para el personal (`Administrador` y `Vendedor`) incluye un panel protegido por r
 | Inventario: listado y ajuste rápido de stock (`PATCH /stock`) | `/admin/inventario`, `/admin/inventario/detalle/:id` | `Administrador`, `Vendedor` |
 | Inventario: crear, editar y eliminar productos | `/admin/inventario/nuevo`, `/admin/inventario/editar/:id` | Solo `Administrador` |
 | Categorías: listado, crear, editar y eliminar | `/admin/categorias`, `/admin/categorias/nueva`, `/admin/categorias/editar/:id` | Solo `Administrador` |
-| Pedidos, cambio de estado/cancelación y comprobante | `/admin/pedidos`, `/admin/pedidos/:id` | `Administrador`, `Vendedor` |
+| Pedidos, cambio de estado/seguimiento/cancelación y comprobante | `/admin/pedidos`, `/admin/pedidos/:id` | `Administrador`, `Vendedor` |
 | Ítems críticos (stock igual o menor al mínimo) | `/admin/criticos` | `Administrador`, `Vendedor` |
-| Reportes y perfil editable | `/admin/reportes`, `/admin/perfil` | `Administrador`, `Vendedor` |
+| Reportes de ventas y perfil editable | `/admin/reportes`, `/admin/perfil` | `Administrador`, `Vendedor` |
 
 ## Estructura del proyecto
 
@@ -64,146 +77,6 @@ La interfaz sigue **Atomic Design** dentro de `src/components/`, junto con `Ruta
 
 ```
 sonido-vivo-react/
-├─ coverage/
-│  ├─ components/
-│  │  ├─ atoms/
-│  │  │  ├─ Boton.jsx.html
-│  │  │  ├─ DescInstrumento.jsx.html
-│  │  │  ├─ ImagenInstrumento.jsx.html
-│  │  │  ├─ index.html
-│  │  │  ├─ InputFormulario.jsx.html
-│  │  │  ├─ InputTexto.jsx.html
-│  │  │  ├─ Logo.jsx.html
-│  │  │  ├─ MensajeError.jsx.html
-│  │  │  ├─ Precio.jsx.html
-│  │  │  ├─ Selector.jsx.html
-│  │  │  ├─ TextArea.jsx.html
-│  │  │  └─ Title.jsx.html
-│  │  ├─ molecules/
-│  │  │  ├─ BarraBusqueda.jsx.html
-│  │  │  ├─ CampoFormulario.jsx.html
-│  │  │  ├─ CampoInput.jsx.html
-│  │  │  ├─ CampoSelector.jsx.html
-│  │  │  ├─ CampoTextArea.jsx.html
-│  │  │  ├─ ControlCantidad.jsx.html
-│  │  │  ├─ EncabezadoMarca.jsx.html
-│  │  │  ├─ EncabezadoSeccion.jsx.html
-│  │  │  ├─ index.html
-│  │  │  ├─ ItemBarraLateral.jsx.html
-│  │  │  ├─ ItemCarrito.jsx.html
-│  │  │  ├─ MigaPan.jsx.html
-│  │  │  ├─ StatCard.jsx.html
-│  │  │  ├─ TarjetaBlog.jsx.html
-│  │  │  ├─ TarjetaCategoria.jsx.html
-│  │  │  ├─ TarjetaProducto.jsx.html
-│  │  │  └─ TarjetaProductoAdmin.jsx.html
-│  │  ├─ organisms/
-│  │  │  ├─ BarraLateral.jsx.html
-│  │  │  ├─ CategoriaProductos.jsx.html
-│  │  │  ├─ ContenidoNosotros.jsx.html
-│  │  │  ├─ Footer.jsx.html
-│  │  │  ├─ FormularioCategoria.jsx.html
-│  │  │  ├─ FormularioContacto.jsx.html
-│  │  │  ├─ FormularioLogin.jsx.html
-│  │  │  ├─ FormularioProducto.jsx.html
-│  │  │  ├─ FormularioRegistro.jsx.html
-│  │  │  ├─ FormularioUsuario.jsx.html
-│  │  │  ├─ GaleriaDetalle.jsx.html
-│  │  │  ├─ GrillaBlogs.jsx.html
-│  │  │  ├─ GrillaDesarrolladores.jsx.html
-│  │  │  ├─ GrillaProductos.jsx.html
-│  │  │  ├─ index.html
-│  │  │  ├─ InfoDetalleProducto.jsx.html
-│  │  │  ├─ MetricsGrid.jsx.html
-│  │  │  ├─ Navbar.jsx.html
-│  │  │  └─ TablaDinamica.jsx.html
-│  │  └─ templates/
-│  │     ├─ index.html
-│  │     └─ PlantillaAdministrador.jsx.html
-│  ├─ pages/
-│  │  ├─ AdminPedidos.jsx.html
-│  │  ├─ Blogs.jsx.html
-│  │  ├─ Carrito.jsx.html
-│  │  ├─ Catalogo.css.html
-│  │  ├─ Catalogo.jsx.html
-│  │  ├─ Categoria.jsx.html
-│  │  ├─ Categorias.jsx.html
-│  │  ├─ Checkout.jsx.html
-│  │  ├─ Contacto.jsx.html
-│  │  ├─ DetalleBlog.jsx.html
-│  │  ├─ DetalleProducto.jsx.html
-│  │  ├─ index.html
-│  │  ├─ Inicio.css.html
-│  │  ├─ Inicio.jsx.html
-│  │  ├─ Login.jsx.html
-│  │  ├─ MisPedidos.jsx.html
-│  │  ├─ Nosotros.jsx.html
-│  │  ├─ Ofertas.jsx.html
-│  │  ├─ PaginaAgregarCategoria.jsx.html
-│  │  ├─ PaginaAgregarProducto.jsx.html
-│  │  ├─ PaginaDetallePedido.jsx.html
-│  │  ├─ PaginaDetalleProductoAdmin.jsx.html
-│  │  ├─ PaginaDetalleUsuario.jsx.html
-│  │  ├─ PaginaGestionCategorias.jsx.html
-│  │  ├─ PaginaGestionInventario.jsx.html
-│  │  ├─ PaginaGestionUsuarios.jsx.html
-│  │  ├─ PaginaInicioAdministrador.jsx.html
-│  │  ├─ PaginaItemsCriticos.jsx.html
-│  │  ├─ PaginaPerfil.jsx.html
-│  │  ├─ PaginaReportes.jsx.html
-│  │  ├─ Registro.jsx.html
-│  │  └─ RespuestaCompra.jsx.html
-│  ├─ services/
-│  │  ├─ categoriaService.js.html
-│  │  ├─ index.html
-│  │  ├─ pedidoService.js.html
-│  │  ├─ productoService.js.html
-│  │  └─ usuarioService.js.html
-│  ├─ utils/
-│  │  ├─ flujoCompra.js.html
-│  │  ├─ formatos.js.html
-│  │  ├─ index.html
-│  │  ├─ validaciones.js.html
-│  │  └─ validacionesCategorias.js.html
-│  ├─ base.css
-│  ├─ block-navigation.js
-│  ├─ clover.xml
-│  ├─ coverage-final.json
-│  ├─ favicon.png
-│  ├─ index.html
-│  ├─ prettify.css
-│  ├─ prettify.js
-│  ├─ sort-arrow-sprite.png
-│  └─ sorter.js
-├─ dist/
-│  ├─ assets/
-│  │  ├─ index-B0WQdg0_.css
-│  │  ├─ index-DiUD3POs.js
-│  │  └─ Logo-DKN_bLdU.png
-│  ├─ categorias/
-│  │  ├─ accesorios.png
-│  │  ├─ amplificador.png
-│  │  ├─ BajosElectricos.png
-│  │  ├─ bateria.png
-│  │  ├─ estudio.png
-│  │  ├─ GuitarraAcustica.png
-│  │  ├─ guitarraElectrica.png
-│  │  ├─ microfonos.png
-│  │  ├─ pedales.png
-│  │  └─ teclados.png
-│  ├─ img/
-│  │  ├─ blog-1.jpg
-│  │  ├─ blog-2.jpg
-│  │  ├─ fender-frontman-15g.png
-│  │  ├─ pearl-roadshow.png
-│  │  ├─ placeholder.png
-│  │  ├─ squier-affinity-pj.png
-│  │  ├─ squier-affinity-strat.png
-│  │  ├─ yamaha-f310.png
-│  │  └─ yamaha-psre373.png
-│  ├─ favicon.svg
-│  ├─ icons.svg
-│  └─ index.html
 ├─ docs/
 │  ├─ Sonido Vivo - ERS - Especificacion de Requisitos de Software - V3.0.pdf
 │  └─ Sonido Vivo - Manual de Usuario - V1.0.pdf
@@ -252,6 +125,7 @@ sonido-vivo-react/
 │  │  │  └─ Title.jsx
 │  │  ├─ molecules/
 │  │  │  ├─ BarraBusqueda.jsx
+│  │  │  ├─ BarraBusqueda.test.jsx
 │  │  │  ├─ CampoFormulario.jsx
 │  │  │  ├─ CampoInput.jsx
 │  │  │  ├─ CampoSelector.jsx
@@ -266,6 +140,7 @@ sonido-vivo-react/
 │  │  │  ├─ TarjetaBlog.jsx
 │  │  │  ├─ TarjetaCategoria.jsx
 │  │  │  ├─ TarjetaProducto.jsx
+│  │  │  ├─ TarjetaProducto.test.jsx
 │  │  │  └─ TarjetaProductoAdmin.jsx
 │  │  ├─ organisms/
 │  │  │  ├─ BarraLateral.jsx
@@ -276,6 +151,9 @@ sonido-vivo-react/
 │  │  │  ├─ FormularioCategoria.test.jsx
 │  │  │  ├─ FormularioContacto.jsx
 │  │  │  ├─ FormularioLogin.jsx
+│  │  │  ├─ FormularioLogin.test.jsx
+│  │  │  ├─ FormularioPerfil.jsx
+│  │  │  ├─ FormularioPerfil.test.jsx
 │  │  │  ├─ FormularioProducto.jsx
 │  │  │  ├─ FormularioRegistro.jsx
 │  │  │  ├─ FormularioUsuario.jsx
@@ -283,7 +161,10 @@ sonido-vivo-react/
 │  │  │  ├─ GrillaBlogs.jsx
 │  │  │  ├─ GrillaDesarrolladores.jsx
 │  │  │  ├─ GrillaProductos.jsx
+│  │  │  ├─ GrillaProductos.test.jsx
 │  │  │  ├─ InfoDetalleProducto.jsx
+│  │  │  ├─ MapaTienda.jsx
+│  │  │  ├─ MapaTienda.test.jsx
 │  │  │  ├─ MetricsGrid.jsx
 │  │  │  ├─ Navbar.jsx
 │  │  │  └─ TablaDinamica.jsx
@@ -298,19 +179,18 @@ sonido-vivo-react/
 │  │  └─ UsuariosContext.jsx
 │  ├─ data/
 │  │  ├─ blogs.json
-│  │  ├─ 
-│  │  ├─ 
-│  │  ├─ ofertas.json
-│  │  ├─
-│  │  └─ 
+│  │  └─ ofertas.json
 │  ├─ dto/
 │  │  ├─ auth.dto.js
 │  │  ├─ categoria.dto.js
 │  │  ├─ pedido.dto.js
+│  │  ├─ perfil.dto.js
 │  │  ├─ producto.dto.js
 │  │  └─ usuario.dto.js
 │  ├─ hooks/
 │  │  ├─ useAgregarAlCarrito.js
+│  │  ├─ useEditarPerfil.js
+│  │  ├─ useEditarPerfil.test.js
 │  │  ├─ useSoloPersonal.js
 │  │  └─ useTituloPagina.js
 │  ├─ pages/
@@ -323,13 +203,16 @@ sonido-vivo-react/
 │  │  ├─ Categoria.jsx
 │  │  ├─ Categorias.jsx
 │  │  ├─ Checkout.jsx
+│  │  ├─ Checkout.test.jsx
 │  │  ├─ Contacto.jsx
 │  │  ├─ DetalleBlog.jsx
 │  │  ├─ DetalleProducto.jsx
 │  │  ├─ Inicio.css
 │  │  ├─ Inicio.jsx
 │  │  ├─ Login.jsx
+│  │  ├─ MiPerfil.jsx
 │  │  ├─ MisPedidos.jsx
+│  │  ├─ MisPedidos.test.jsx
 │  │  ├─ Nosotros.jsx
 │  │  ├─ Ofertas.jsx
 │  │  ├─ PaginaAgregarCategoria.jsx
@@ -352,6 +235,9 @@ sonido-vivo-react/
 │  │  ├─ categoriaService.js
 │  │  ├─ categoriaService.test.js
 │  │  ├─ pedidoService.js
+│  │  ├─ pedidoService.test.js
+│  │  ├─ perfilService.js
+│  │  ├─ perfilService.test.js
 │  │  ├─ productoService.js
 │  │  ├─ usuarioService.js
 │  │  └─ usuarioService.test.js
@@ -359,6 +245,7 @@ sonido-vivo-react/
 │  │  ├─ flujoCompra.js
 │  │  ├─ flujoCompra.test.js
 │  │  ├─ formatos.js
+│  │  ├─ tienda.js
 │  │  ├─ validaciones.js
 │  │  ├─ validaciones.test.js
 │  │  ├─ validacionesCategorias.js
@@ -368,7 +255,6 @@ sonido-vivo-react/
 │  ├─ index.css
 │  ├─ main.jsx
 │  └─ setupTests.js
-├─ .env
 ├─ .env.example
 ├─ .gitignore
 ├─ eslint.config.js
@@ -378,7 +264,6 @@ sonido-vivo-react/
 ├─ README.md
 └─ vite.config.js
 
-
 ```
 
 ## Tecnologías
@@ -386,7 +271,7 @@ sonido-vivo-react/
 - Axios (cliente HTTP con interceptores para Bearer JWT y normalización de errores)
 - React Bootstrap 2 y Bootstrap 5.3 (diseño responsivo y modales de confirmación)
 - React Router 7 (navegación y rutas protegidas)
-- Vitest 5, Testing Library y jsdom (pruebas unitarias)
+- Vitest 5, `@vitest/coverage-v8`, Testing Library y jsdom (pruebas unitarias y cobertura)
 - `sessionStorage` para la sesión JWT y `localStorage` exclusivamente para el carrito temporal (`carritoSonidoVivo`)
 
 ## Seguridad y manejo de sesión
@@ -399,7 +284,7 @@ sonido-vivo-react/
 
 ### 1. Configurar variables de entorno
 
-Copia `.env.example` a `.env` en la raíz del proyecto (`.env` está excluido en `.gitignore`):
+Copia `.env.example` a `.env` en la raíz del proyecto (`.env` está excluido en `.gitignore`) y define la URL base del backend en `VITE_API_URL` (por ejemplo `http://localhost:8080/api` en local o `http://34.232.163.85:8080/api` en EC2):
 
 ```bash
 cp .env.example .env
@@ -412,7 +297,7 @@ npm install
 npm run dev
 ```
 
-`vite.config.js` escucha en `0.0.0.0:5173`, dejando la aplicación accesible en `http://localhost:5173` y en `http://<IP_EC2_FRONTEND>:5173` (con el puerto `5173` TCP habilitado en el Security Group de EC2).
+`vite.config.js` escucha en `0.0.0.0:5173`, dejando la aplicación accesible en `http://localhost:5173` y en `http://34.232.163.85:5173` (con el puerto `5173` TCP habilitado en el Security Group de EC2).
 
 | Comando | Qué hace |
 |---|---|
@@ -420,9 +305,7 @@ npm run dev
 | `npm run build` | Compila el proyecto para producción |
 | `npm run test` | Pruebas en modo vigilante |
 | `npm run test:run` | Ejecuta todas las pruebas una vez |
-| `npm run test:cov` | Ejecuta las pruebas y genera el reporte de cobertura |
-
-**Cuentas de prueba (creadas automáticamente por el backend con BCrypt):**
+| `npm run test:cov` | Ejecuta las pruebas y genera el reporte de cobertura V8 |
 
 **Cuentas de prueba (creadas automáticamente por el backend desde `.env` con BCrypt):**
 
@@ -430,27 +313,34 @@ npm run dev
 |---|---|---|
 | `admin@duoc.cl` | Administrador | Acceso total al panel: usuarios, categorías, productos, stock, pedidos y reportes |
 | `vendedor@duoc.cl` | Vendedor | Panel operativo: consulta de inventario, ajuste rápido de stock, ítems críticos, pedidos y reportes |
-| `cliente@gmail.com` | Cliente | Catálogo, carrito, checkout, comprobantes e historial de pedidos propios |
+| `cliente@gmail.com` | Cliente | Catálogo, edición de perfil propio, carrito, checkout, comprobantes e historial con seguimiento |
 
+## Pruebas unitarias y cobertura
 
-## Pruebas unitarias
-
-Las pruebas viven junto al archivo que verifican (`.test.js` o `.test.jsx`), configuradas en `vite.config.js` con `jsdom`, `globals` y `setupFiles: ./src/setupTests.js`. Tras la migración a Spring Boot, los tests de servicios y páginas fueron actualizados con mocks de Axios y contextos.
+Las pruebas viven junto al archivo que verifican (`.test.js` o `.test.jsx`), configuradas en `vite.config.js` con `jsdom`, `globals`, `setupFiles: ./src/setupTests.js` y cobertura V8 (`@vitest/coverage-v8`).
 
 | Archivo de prueba | Casos | Qué verifica |
 |---|---|---|
-| `services/pedidoService.test.js` | 8 | Creación de pedidos, consulta por rol, comprobante, cambio de estado y errores `409`/`403` |
-| `pages/Checkout.test.jsx` | 3 | Datos del comprador, resumen del carrito y validación de dirección en despacho |
-| `pages/MisPedidos.test.jsx` | 2 | Historial del cliente con código de seguimiento y apertura de comprobante detallado |
-| `utils/validaciones.test.js` | 6 | Formato de correo y contraseña (casos válidos, vacíos, muy corta y muy larga) |
+| `services/pedidoService.test.js` | 8 | DTOs de pedido/seguimiento, consulta por rol y usuario, comprobante, cambio de estado y errores `409`/`403` |
+| `pages/Checkout.test.jsx` | 3 | Datos del comprador, validación de dirección en despacho, confirmación con retiro y alerta `409` sin borrar carrito |
+| `pages/MisPedidos.test.jsx` | 2 | Historial del cliente con código de seguimiento, apertura de comprobante imprimible y manejo de error `403` |
+| `components/organisms/FormularioPerfil.test.jsx` | 6 | Precarga de datos, correo/rol en solo lectura, payload restringido, validaciones y estados de carga/error/éxito |
+| `components/organisms/FormularioLogin.test.jsx` | 6 | Campos vacíos sin claves demo, validaciones de dominio/contraseña, envío de DTO, estado de carga y error de API |
+| `components/organisms/MapaTienda.test.jsx` | 6 | Coordenadas en Viña del Mar, URLs de OpenStreetMap, iframe accesible, enlace a mapa grande y puntos de retiro |
+| `services/perfilService.test.js` | 3 | Consulta (`GET /v1/perfil`), actualización (`PUT /v1/perfil`) y propagación de error `400` |
+| `hooks/useEditarPerfil.test.js` | 2 | Guardado con refresco de sesión en `AuthContext` y manejo de error del servidor sin alterar sesión |
+| `components/molecules/TarjetaProducto.test.jsx` | 3 | Renderizado de datos/precio CLP/stock y callbacks de añadir al carrito y ver detalle |
+| `components/organisms/GrillaProductos.test.jsx` | 3 | Renderizado de tarjetas, lista vacía y propagación del código correcto al agregar al carrito |
+| `components/molecules/BarraBusqueda.test.jsx` | 2 | Renderizado de placeholder/botón y disparo de eventos `onChange` y `onBuscar` |
+| `utils/validaciones.test.js` | 14 | Validación de correo, contraseña, confirmación, nombre obligatorio y teléfono opcional/formato |
 | `utils/validacionesCategorias.test.js` | 10 | Nombre de categoría: vacío, corto, duplicado, mismo ID al editar, mayúsculas y datos nulos |
-| `utils/flujoCompra.test.js` | 2 | Validación de stock al agregar productos al carrito |
+| `utils/flujoCompra.test.js` | 2 | Validación de stock disponible al agregar productos al carrito |
 | `services/usuarioService.test.js` | 4 | CRUD de usuarios contra `/v1/usuarios` usando mocks de Axios y DTO |
 | `services/categoriaService.test.js` | 4 | CRUD de categorías contra `/v1/categorias` usando mocks de Axios y normalización |
 | `components/organisms/FormularioCategoria.test.jsx` | 5 | Modos crear y editar, cancelar, errores de validación y envío de datos |
 | `pages/Carrito.test.jsx` | 1 | Mensaje de carrito vacío con mocks de `useTituloPagina` y `ProductoContext` |
 
-En total son **45 casos** en 10 archivos, todos pasando en verde con `npm run test:run` y compilación limpia con `npm run build`.
+En total son **84 casos en 18 archivos**, todos pasando en verde con `npm run test:cov` (**20,83%** Stmts, **21,48%** Branch, **20,19%** Funcs, **21,64%** Lines; **51,16%** líneas en `services/` y **56,97%** en `utils/`) y compilación limpia con `npm run build`. El análisis detallado de cobertura se encuentra en `DSY1104_Equipo10_Informe_Testing_SonidoVivo.pdf` dentro de la carpeta Drive del equipo.
 
 ## Bitácora de problemas
 
@@ -472,10 +362,9 @@ En total son **45 casos** en 10 archivos, todos pasando en verde con `npm run te
 - Existen componentes equivalentes heredados de etapas previas (`CampoFormulario`/`CampoInput`, `InputFormulario`/`InputTexto`).
 
 ## Material complementario
-Carpeta de Drive con documentos del semestre (ERS, Manual de Usuario y evidencias):
 
-- **Carpeta Google Drive (Entregables EFT):** https://drive.google.com/drive/folders/1DWg9AXXB8mmtMBFIYkqMC4ctOOw1t0hQ?usp=sharing
-- **Repositorio Backend (Spring Boot):** `https://github.com/sebastiantf1-gh/sonidovivo-react-backend`
-- **URL Base API (EC2):** `http://34.232.163.85:8080/api`
-- **Swagger UI Backend (EC2):** `http://34.232.163.85:8080/api/swagger-ui.html`
-- **Video Demostración EFT:**
+- **Carpeta Google Drive (Entregables EFT):** **https://drive.google.com/drive/folders/1DWg9AXXB8mmtMBFIYkqMC4ctOOw1t0hQ?usp=sharing**
+- **Repositorio Backend (Spring Boot):** **https://github.com/sebastiantf1-gh/sonidovivo-react-backend**
+- **URL Base API (EC2):** **http://34.232.163.85:8080/api**
+- **Swagger UI Backend (EC2):** **http://34.232.163.85:8080/api/swagger-ui.html**
+- **Video Demostración EFT:** `<PEGAR_ENLACE_DIRECTO_VIDEO_EFT>`
