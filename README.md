@@ -51,11 +51,12 @@ Para el personal (`Administrador` y `Vendedor`) incluye un panel protegido por r
 |---|---|---|
 | Resumen (dashboard) | `/admin` | `Administrador`, `Vendedor` |
 | Usuarios: listado, crear, editar, eliminar y detalle con historial | `/admin/usuarios`, `/admin/usuarios/detalle/:id` | Solo `Administrador` |
-| Inventario: listado, ajuste rápido de stock, crear, editar, eliminar y detalle | `/admin/inventario`, `/admin/inventario/nuevo`, `/admin/inventario/editar/:id`, `/admin/inventario/detalle/:id` | `Administrador`, `Vendedor` |
-| Categorías: listado, crear, editar y eliminar | `/admin/categorias`, `/admin/categorias/nueva`, `/admin/categorias/editar/:id` | `Administrador`, `Vendedor` |
+| Inventario: listado y ajuste rápido de stock (`PATCH /stock`) | `/admin/inventario`, `/admin/inventario/detalle/:id` | `Administrador`, `Vendedor` |
+| Inventario: crear, editar y eliminar productos | `/admin/inventario/nuevo`, `/admin/inventario/editar/:id` | Solo `Administrador` |
+| Categorías: listado, crear, editar y eliminar | `/admin/categorias`, `/admin/categorias/nueva`, `/admin/categorias/editar/:id` | Solo `Administrador` |
 | Pedidos, cambio de estado/cancelación y comprobante | `/admin/pedidos`, `/admin/pedidos/:id` | `Administrador`, `Vendedor` |
 | Ítems críticos (stock igual o menor al mínimo) | `/admin/criticos` | `Administrador`, `Vendedor` |
-| Reportes y perfil | `/admin/reportes`, `/admin/perfil` | `Administrador`, `Vendedor` |
+| Reportes y perfil editable | `/admin/reportes`, `/admin/perfil` | `Administrador`, `Vendedor` |
 
 ## Estructura del proyecto
 
@@ -297,11 +298,11 @@ sonido-vivo-react/
 │  │  └─ UsuariosContext.jsx
 │  ├─ data/
 │  │  ├─ blogs.json
-│  │  ├─ categorias.json
-│  │  ├─ inventario.json
+│  │  ├─ 
+│  │  ├─ 
 │  │  ├─ ofertas.json
-│  │  ├─ pedidos.json
-│  │  └─ usuarios.json
+│  │  ├─
+│  │  └─ 
 │  ├─ dto/
 │  │  ├─ auth.dto.js
 │  │  ├─ categoria.dto.js
@@ -423,13 +424,14 @@ npm run dev
 
 **Cuentas de prueba (creadas automáticamente por el backend con BCrypt):**
 
-| Correo | Contraseña | Rol |
-|---|---|---|
-| `admin@duoc.cl` | `Admin1234` | Administrador |
-| `vendedor@duoc.cl` | `Vendedor1234` | Vendedor |
-| `cliente@gmail.com` | `Cliente1234` | Cliente |
+**Cuentas de prueba (creadas automáticamente por el backend desde `.env` con BCrypt):**
 
-> Nota: Las IPv4 públicas de EC2 cambian al detener e iniciar las instancias. Si cambia la IP del backend, actualiza `VITE_API_URL` en `.env` y reinicia `npm run dev`.
+| Correo | Rol | Alcance en la aplicación |
+|---|---|---|
+| `admin@duoc.cl` | Administrador | Acceso total al panel: usuarios, categorías, productos, stock, pedidos y reportes |
+| `vendedor@duoc.cl` | Vendedor | Panel operativo: consulta de inventario, ajuste rápido de stock, ítems críticos, pedidos y reportes |
+| `cliente@gmail.com` | Cliente | Catálogo, carrito, checkout, comprobantes e historial de pedidos propios |
+
 
 ## Pruebas unitarias
 
@@ -437,6 +439,9 @@ Las pruebas viven junto al archivo que verifican (`.test.js` o `.test.jsx`), con
 
 | Archivo de prueba | Casos | Qué verifica |
 |---|---|---|
+| `services/pedidoService.test.js` | 8 | Creación de pedidos, consulta por rol, comprobante, cambio de estado y errores `409`/`403` |
+| `pages/Checkout.test.jsx` | 3 | Datos del comprador, resumen del carrito y validación de dirección en despacho |
+| `pages/MisPedidos.test.jsx` | 2 | Historial del cliente con código de seguimiento y apertura de comprobante detallado |
 | `utils/validaciones.test.js` | 6 | Formato de correo y contraseña (casos válidos, vacíos, muy corta y muy larga) |
 | `utils/validacionesCategorias.test.js` | 10 | Nombre de categoría: vacío, corto, duplicado, mismo ID al editar, mayúsculas y datos nulos |
 | `utils/flujoCompra.test.js` | 2 | Validación de stock al agregar productos al carrito |
@@ -445,7 +450,7 @@ Las pruebas viven junto al archivo que verifican (`.test.js` o `.test.jsx`), con
 | `components/organisms/FormularioCategoria.test.jsx` | 5 | Modos crear y editar, cancelar, errores de validación y envío de datos |
 | `pages/Carrito.test.jsx` | 1 | Mensaje de carrito vacío con mocks de `useTituloPagina` y `ProductoContext` |
 
-En total son **32 casos** en 7 archivos, todos pasando en verde con `npm run test:run` y compilación limpia con `npm run build`.
+En total son **45 casos** en 10 archivos, todos pasando en verde con `npm run test:run` y compilación limpia con `npm run build`.
 
 ## Bitácora de problemas
 
@@ -469,4 +474,8 @@ En total son **32 casos** en 7 archivos, todos pasando en verde con `npm run tes
 ## Material complementario
 Carpeta de Drive con documentos del semestre (ERS, Manual de Usuario y evidencias):
 
-https://drive.google.com/drive/folders/1DWg9AXXB8mmtMBFIYkqMC4ctOOw1t0hQ?usp=sharing
+- **Carpeta Google Drive (Entregables EFT):** https://drive.google.com/drive/folders/1DWg9AXXB8mmtMBFIYkqMC4ctOOw1t0hQ?usp=sharing
+- **Repositorio Backend (Spring Boot):** `https://github.com/sebastiantf1-gh/sonidovivo-react-backend`
+- **URL Base API (EC2):** `http://34.232.163.85:8080/api`
+- **Swagger UI Backend (EC2):** `http://34.232.163.85:8080/api/swagger-ui.html`
+- **Video Demostración EFT:**

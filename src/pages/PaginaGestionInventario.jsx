@@ -10,6 +10,7 @@ import EncabezadoSeccion from '../components/molecules/EncabezadoSeccion'
 import BarraBusqueda from '../components/molecules/BarraBusqueda'
 import TablaDinamica from '../components/organisms/TablaDinamica'
 import Boton from '../components/atoms/Boton'
+import { useAuth } from '../context/AuthContext'
 
 export function PaginaGestionInventario() {
   const [busqueda, setBusqueda] = useState('')
@@ -28,6 +29,9 @@ export function PaginaGestionInventario() {
 
   const { productos, cargando, error, actualizarStock, eliminar, recargar } = useProductos()
   const navigate = useNavigate()
+
+  const { usuario } = useAuth()
+  const esAdmin = (usuario?.rol || '').toLowerCase() === 'administrador'
 
   useTituloPagina('Gestión de inventario')
 
@@ -159,18 +163,22 @@ export function PaginaGestionInventario() {
             className="btn-sm border"
             onClick={() => abrirModalStock(producto)}
           />
-          <Boton
-            variante="warning"
-            texto="Editar"
-            className="btn-sm border"
-            onClick={() => irAEditarProducto(producto.id)}
-          />
-          <Boton
-            variante="danger"
-            texto="Eliminar"
-            className="btn-sm border"
-            onClick={() => solicitarEliminacion(producto)}
-          />
+          {esAdmin && (
+            <>
+              <Boton
+                variante="warning"
+                texto="Editar"
+                className="btn-sm border"
+                onClick={() => irAEditarProducto(producto.id)}
+              />
+              <Boton
+                variante="danger"
+                texto="Eliminar"
+                className="btn-sm border"
+                onClick={() => solicitarEliminacion(producto)}
+              />
+            </>
+          )}
         </div>
       ),
     },
@@ -180,8 +188,8 @@ export function PaginaGestionInventario() {
     <PlantillaAdministrador>
       <EncabezadoSeccion
         titulo="Gestión de Inventario"
-        textoBoton="AGREGAR PRODUCTO"
-        onClickBoton={irAAgregarProducto}
+        textoBoton={esAdmin ? 'AGREGAR PRODUCTO' : undefined}
+        onClickBoton={esAdmin ? irAAgregarProducto : undefined}
       />
 
       {mensajeExito && (
