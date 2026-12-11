@@ -80,6 +80,7 @@ sonido-vivo-react/
 ├─ docs/
 │  ├─ Sonido Vivo - ERS - Especificacion de Requisitos de Software - V3.0.pdf
 │  └─ Sonido Vivo - Manual de Usuario - V1.0.pdf
+│  └─ Sonido_Vivo_ERS_Especificacion_de_Requisitos_del_Software_V4.0.docx.pdf
 ├─ public/
 │  ├─ categorias/
 │  │  ├─ accesorios.png
