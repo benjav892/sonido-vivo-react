@@ -28,6 +28,19 @@ export function validarNombre(nombre) {
     return '';
 }
 
+export function validarTelefono(telefono) {
+    const LARGO_MAX_TELEFONO = 20;
+    const valor = (telefono ?? '').trim();
+
+    if (valor === '') {
+        return '';
+    }
+    if (valor.length > LARGO_MAX_TELEFONO || !/^[0-9+\s-]+$/.test(valor)) {
+        return "Telefono no valido";
+    }
+    return '';
+}
+
 export function validarConfirmarContrasena(contrasena, confirmar) {
     if (!confirmar || contrasena !== confirmar) {
         return "Las contrasenas no coinciden";

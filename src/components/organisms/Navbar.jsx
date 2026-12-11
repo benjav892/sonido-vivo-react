@@ -56,6 +56,10 @@ function Navbar(props) {
           <Link to="/mis-pedidos" className="text-dark fw-bold text-decoration-none">Mis Pedidos</Link>
         )}
 
+        {estaAutenticado && (
+          <Link to="/perfil" className="text-dark fw-bold text-decoration-none">Mi Perfil</Link>
+        )}
+
         {esPersonal && (
           <Link to="/admin" className="text-dark fw-bold text-decoration-none">Panel</Link>
         )}

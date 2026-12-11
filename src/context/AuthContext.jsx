@@ -78,6 +78,13 @@ export function AuthProvider(props) {
     return normalizado
   }
 
+  // Refresca la sesión con los datos devueltos por el backend (ej: tras editar el perfil).
+  function actualizarUsuario(datos) {
+    const normalizado = normalizarUsuario(datos)
+    sessionStorage.setItem(CLAVE_USUARIO, JSON.stringify(normalizado))
+    setUsuario(normalizado)
+  }
+
   function logout() {
     sessionStorage.removeItem(CLAVE_TOKEN)
     sessionStorage.removeItem(CLAVE_USUARIO)
@@ -93,6 +100,7 @@ export function AuthProvider(props) {
         cargandoSesion,
         estaAutenticado: Boolean(usuario && token),
         iniciarSesion,
+        actualizarUsuario,
         logout,
       }}
     >
